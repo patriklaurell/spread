@@ -1,6 +1,12 @@
 #include <stdio.h>
+#include <string.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include "raylib.h"
+
+bool is_whitespace(char c) {
+    return c == ' ' || c == '\n';
+}
 
 int main(int argc, char** argv) {
     if (argc != 2) {
@@ -43,7 +49,12 @@ int main(int argc, char** argv) {
 
     printf("%s\n", content);
 
-    char* last_whitespace = content;
+    char* word_start = content;
+    int wpm = 200;
+    int fps = 30;
+    int fpm = fps * 60;
+    int fpw = fpm / wpm;
+    int frame_count = 0;
 
     // Initialization
     //--------------------------------------------------------------------------------------
@@ -52,30 +63,40 @@ int main(int argc, char** argv) {
 
     InitWindow(screenWidth, screenHeight, "raylib [core] example - basic window");
 
-    SetTargetFPS(60);               // Set our game to run at 60 frames-per-second
+    SetTargetFPS(fps);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
     // Main game loop
+    char *s;
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
-        // Update
-        //----------------------------------------------------------------------------------
-        // TODO: Update your variables here
-        //----------------------------------------------------------------------------------
+        // Find next whitespace
+        if (frame_count % fpw == 0){
+            int word_len = 0;
+            while (!is_whitespace(*content++)) {
+                word_len++;
+            }
 
-        /* // Draw */
-        /* //---------------------------------------------------------------------------------- */
+            s = malloc(word_len + 1);
+            memcpy(s, word_start, word_len);
+            s[word_len] = '\0';
 
+            word_start = content;
+        }
 
         BeginDrawing();
 
             ClearBackground(RAYWHITE);
 
-            DrawText("Congrats! You created your first window!", 190, 200, 20, LIGHTGRAY);
+            DrawText(s, 190, 200, 20, DARKGRAY);
 
         EndDrawing();
         //----------------------------------------------------------------------------------
+
+        frame_count++;
     }
+
+    free(s);
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
@@ -84,3 +105,4 @@ int main(int argc, char** argv) {
 
     return 0;
 }
+

@@ -62,6 +62,7 @@ int main(int argc, char** argv) {
     int frame_count = 0;
 
     bool paused = false;
+    int font_size = 20;
 
     // Initialization
     //--------------------------------------------------------------------------------------
@@ -102,7 +103,9 @@ int main(int argc, char** argv) {
 
             ClearBackground(RAYWHITE);
 
-            DrawText(s, 190, 200, 20, DARKGRAY);
+            int text_width = MeasureText(s, font_size);
+
+            DrawText(s, (screenWidth - text_width) / 2, 200, font_size, DARKGRAY);
 
         EndDrawing();
         //----------------------------------------------------------------------------------

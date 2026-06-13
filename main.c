@@ -69,9 +69,14 @@ int main(int argc, char **argv) {
     const int screenHeight = 450;
 
     InitWindow(screenWidth, screenHeight,
-               "raylib [core] example - basic window");
+               "Spread");
 
     SetTargetFPS(FPS);
+
+    bool dark_mode = false;
+    Color background_color = RAYWHITE;
+    Color primary_text_color = DARKGRAY;
+    Color secondary_text_color = LIGHTGRAY;
 
     char *s;
     char *info_text = calloc(100, sizeof(char));
@@ -98,10 +103,25 @@ int main(int argc, char **argv) {
                 last_keypress_at = frame_count;
                 font_size -= 2;
             }
+            if (IsKeyDown(KEY_D)) {
+                last_keypress_at = frame_count;
+                dark_mode = !dark_mode;
+
+                if (dark_mode) {
+                    background_color = DARKGRAY;
+                    primary_text_color = RAYWHITE;
+                } else {
+                    background_color = RAYWHITE;
+                    primary_text_color = DARKGRAY;
+                }
+            }
         }
 
         // Find next whitespace
         if (!paused && frame_count % get_fpw(wpm) == 0) {
+            if (*content == '\0')
+                break;
+
             int word_len = 0;
             while (!is_whitespace(*content++)) {
                 word_len++;
@@ -116,14 +136,14 @@ int main(int argc, char **argv) {
 
         BeginDrawing();
 
-        ClearBackground(RAYWHITE);
+        ClearBackground(background_color);
 
         int text_width = MeasureText(s, font_size);
 
         sprintf(info_text, "WPM: %d\t%s", wpm, paused ? "Paused" : "");
         int info_width = MeasureText(info_text, 12);
-        DrawText(info_text, screenWidth - info_width - 40, 10, 12, LIGHTGRAY);
-        DrawText(s, (screenWidth - text_width) / 2, 200, font_size, DARKGRAY);
+        DrawText(info_text, screenWidth - info_width - 40, 10, 12, secondary_text_color);
+        DrawText(s, (screenWidth - text_width) / 2, 200, font_size, primary_text_color);
 
         EndDrawing();
 

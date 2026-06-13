@@ -8,6 +8,13 @@ bool is_whitespace(char c) {
     return c == ' ' || c == '\n';
 }
 
+const int FPS = 30;
+
+int get_fpw(int wpm) {
+    int fpm = FPS * 60;
+    return fpm / wpm;
+}
+
 int main(int argc, char** argv) {
     if (argc != 2) {
         printf("usage: spread <file.txt>\n");
@@ -52,9 +59,9 @@ int main(int argc, char** argv) {
     char* word_start = content;
     int wpm = 200;
     int fps = 30;
-    int fpm = fps * 60;
-    int fpw = fpm / wpm;
     int frame_count = 0;
+
+    bool paused = false;
 
     // Initialization
     //--------------------------------------------------------------------------------------
@@ -66,12 +73,11 @@ int main(int argc, char** argv) {
     SetTargetFPS(fps);               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
-    // Main game loop
     char *s;
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
         // Find next whitespace
-        if (frame_count % fpw == 0){
+        if (frame_count % get_fpw(wpm) == 0){
             int word_len = 0;
             while (!is_whitespace(*content++)) {
                 word_len++;
@@ -84,6 +90,14 @@ int main(int argc, char** argv) {
             word_start = content;
         }
 
+        if (IsKeyDown(KEY_SPACE)) paused = !paused;
+        if (IsKeyDown(KEY_K)) {
+            wpm += 20;
+        }
+        if (IsKeyDown(KEY_J)) {
+            wpm -= 20;
+        }
+
         BeginDrawing();
 
             ClearBackground(RAYWHITE);
@@ -93,7 +107,8 @@ int main(int argc, char** argv) {
         EndDrawing();
         //----------------------------------------------------------------------------------
 
-        frame_count++;
+        if (!paused)
+            frame_count++;
     }
 
     free(s);

@@ -75,6 +75,7 @@ int main(int argc, char** argv) {
     //--------------------------------------------------------------------------------------
 
     char *s;
+    char* info_text = calloc(100, sizeof(char));
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
         // Find next whitespace
@@ -105,6 +106,9 @@ int main(int argc, char** argv) {
 
             int text_width = MeasureText(s, font_size);
 
+            sprintf(info_text, "WPM: %d", wpm);
+            int info_width = MeasureText(info_text, 12);
+            DrawText(info_text, screenWidth - info_width - 40, 10, 12, LIGHTGRAY);
             DrawText(s, (screenWidth - text_width) / 2, 200, font_size, DARKGRAY);
 
         EndDrawing();
